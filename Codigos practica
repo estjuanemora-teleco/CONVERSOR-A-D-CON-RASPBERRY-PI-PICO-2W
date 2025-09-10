@@ -1,0 +1,22 @@
+#CODIGOS PRACTICA
+v=A.Voltaje_V_;
+plot(t, v, Color='b')
+xlabel("Tiempo (s)");
+ylabel("Voltaje (V)");
+title("Señal senoidal f=200 Hz N=1024");
+grid on;
+xlim([0 0.025])
+ylim([0.8 2.4])
+
+
+f=B.Frecuencia_Hz_;
+m=B.Magnitud_V_;
+plot(f, m, Color='b')
+xlabel("Frecuencia (Hz)");
+ylabel("Magnitud (V)");
+title("FFT f=200 Hz N=1024");
+grid on
+
+hold on
+stem(t, v, 'Color',[.3 .8 .3], 'Marker', 'none')
+hold off
