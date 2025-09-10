@@ -1,0 +1,40 @@
+# Toma muestras ADC con jitter en el tiempo de muestreo
+
+from machine import ADC, Pin
+import array, math, utime, urandom
+
+# ==== Configuración ====
+adc = ADC(Pin(27))        # Pin ADC
+N = 512                   # Número de muestras
+f_muestreo = 2000         # Frecuencia de muestreo ideal (Hz)
+periodo_us = int(1_000_000 / f_muestreo)
+jitter_max = 20           # Jitter máximo en microsegundos (±)
+
+data = array.array('H', [0]*N)
+tiempos = array.array('I', [0]*N)  # Para guardar los tiempos reales
+VREF = 3.3
+
+# ==== Adquisición con jitter ====
+print("Adquiriendo datos con jitter...")
+
+t0 = utime.ticks_us()
+for i in range(N):
+    data[i] = adc.read_u16()
+    tiempos[i] = utime.ticks_diff(utime.ticks_us(), t0)
+
+    # Calcular periodo con jitter
+    jitter = urandom.randint(-jitter_max, jitter_max)
+    utime.sleep_us(periodo_us + jitter)
+
+print("Adquisición completa.")
+
+# ==== Conversión a voltaje ====
+voltajes = [(x / 65535) * VREF for x in data]
+
+# ==== Guardar en archivo ====
+with open("muestras_jitter.txt", "w") as f:
+    f.write("Indice\tTiempo_us\tVoltaje(V)\n")
+    for i, (t, v) in enumerate(zip(tiempos, voltajes)):
+        f.write(f"{i}\t{t}\t{v:.5f}\n")
+
+print("Datos guardados en muestras_jitter.txt")
